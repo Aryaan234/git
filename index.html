@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Cosmic Dashboard | Learning Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0b0f1c 0%, #1a1f35 100%);
+            padding: 2rem 1.5rem;
+            color: #f0f3ff;
+        }
+
+        /* animated bg elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(70, 130, 200, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .logo h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #a5f0ff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .logo p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .stats-badge {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* grid cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: rgba(20, 25, 45, 0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.5rem 1.2rem;
+            border: 1px solid rgba(255,255,255,0.12);
+            transition: all 0.25s ease;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(100, 150, 255, 0.5);
+            background: rgba(25, 30, 55, 0.8);
+        }
+
+        .card-icon {
+            font-size: 2.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0.75rem 0;
+            background: linear-gradient(135deg, #fff, #b9e0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .card-trend {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #9bdeac;
+        }
+
+        .badge {
+            background: #2e3a5e;
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+        }
+
+        /* progress section */
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .progress-card {
+            flex: 2;
+            min-width: 240px;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            padding: 1.6rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .skill-item {
+            margin: 1.2rem 0;
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: #2d334f;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #6c8eff, #b97eff);
+            border-radius: 20px;
+            transition: width 1.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        /* interactive to-do list */
+        .todo-card {
+            flex: 1.2;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            padding: 1.6rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.05);
+            margin: 0.8rem 0;
+            padding: 0.7rem 1rem;
+            border-radius: 60px;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+
+        .todo-item:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .todo-check {
+            width: 20px;
+            height: 20px;
+            accent-color: #7c3aed;
+            cursor: pointer;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .add-todo {
+            display: flex;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+
+        .add-todo input {
+            flex: 1;
+            background: #1e243e;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 40px;
+            color: white;
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .add-todo button {
+            background: #4f46e5;
+            border: none;
+            padding: 0 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .add-todo button:active {
+            transform: scale(0.96);
+        }
+
+        /* footer */
+        .footer-note {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1rem;
+            font-size: 0.8rem;
+            opacity: 0.6;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        button, .todo-item {
+            cursor: pointer;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1.2rem;
+            }
+            .card-value {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1>✨ cosmic board</h1>
+            <p>interactive dashboard • learn & deploy</p>
+        </div>
+        <div class="stats-badge" id="liveClock">⏳ loading...</div>
+    </div>
+
+    <!-- metric cards -->
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>Total Views</h3>
+            <div class="card-value" id="viewCount">12,847</div>
+            <div class="card-trend">⬆️ +8.2% from last week</div>
+        </div>
+        <div class="card">
+            <div class="card-icon">⚡</div>
+            <h3>Engagement</h3>
+            <div class="card-value" id="engagement">74%</div>
+            <div class="card-trend">🔥 high activity</div>
+        </div>
+        <div class="card">
+            <div class="card-icon">🧠</div>
+            <h3>Learning Streak</h3>
+            <div class="card-value" id="streakDays">5 days</div>
+            <div class="card-trend">🏆 keep pushing!</div>
+        </div>
+        <div class="card">
+            <div class="card-icon">🎯</div>
+            <h3>Git ready</h3>
+            <div class="card-value">✅ Yes</div>
+            <div class="card-trend">deploy on vercel → live</div>
+        </div>
+    </div>
+
+    <!-- dynamic progress + interactive todo section -->
+    <div class="stats-row">
+        <div class="progress-card">
+            <h3 style="margin-bottom: 1rem;">📈 frontend skills</h3>
+            <div class="skill-item">
+                <div class="skill-header"><span>HTML/CSS</span><span id="htmlPercent">85%</span></div>
+                <div class="progress-bar-bg"><div class="progress-fill" id="htmlFill" style="width: 85%;"></div></div>
+            </div>
+            <div class="skill-item">
+                <div class="skill-header"><span>JavaScript</span><span id="jsPercent">62%</span></div>
+                <div class="progress-bar-bg"><div class="progress-fill" id="jsFill" style="width: 62%;"></div></div>
+            </div>
+            <div class="skill-item">
+                <div class="skill-header"><span>React/UI</span><span id="reactPercent">40%</span></div>
+                <div class="progress-bar-bg"><div class="progress-fill" id="reactFill" style="width: 40%;"></div></div>
+            </div>
+            <button id="boostSkillBtn" style="margin-top: 1rem; background: #3b2b6e; border: none; padding: 8px 14px; border-radius: 40px; color: white; font-weight: 500; cursor: pointer;">🚀 boost JS +5%</button>
+        </div>
+
+        <div class="todo-card">
+            <h3>📝 learning tasks ✔️</h3>
+            <div id="todoListContainer">
+                <!-- dynamic todo list -->
+            </div>
+            <div class="add-todo">
+                <input type="text" id="newTodoInput" placeholder="new task... e.g., push to git">
+                <button id="addTodoBtn">+ Add</button>
+            </div>
+            <p style="font-size: 0.7rem; margin-top: 12px; opacity: 0.6;">click any task to toggle complete</p>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        🌐 ready for GitHub → Vercel. Live deployment auto-updates. <span id="clickCounter">✨ interactive counter: 0</span> 
+        <button id="clickMeBtn" style="background: none; border: 1px solid rgba(255,255,255,0.3); border-radius: 60px; padding: 4px 12px; margin-left: 12px; color: white;">click me</button>
+    </div>
+</div>
+
+<script>
+    // -------------------- 1) LIVE CLOCK --------------------
+    function updateClock() {
+        const now = new Date();
+        const formatted = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second:'2-digit' });
+        document.getElementById('liveClock').innerHTML = `🕒 ${formatted} UTC+${-now.getTimezoneOffset()/60}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // -------------------- 2) DYNAMIC VIEWS & STREAK (random increment)  --------------------
+    let views = 12847;
+    let streak = 5;
+    const viewElem = document.getElementById('viewCount');
+    const streakElem = document.getElementById('streakDays');
+
+    function updateStatsRandomly() {
+        // increment views a bit to simulate activity
+        views += Math.floor(Math.random() * 15);
+        viewElem.innerText = views.toLocaleString();
+        // small chance to increase streak if user interacts, but we'll do a manual func later
+    }
+    setInterval(updateStatsRandomly, 8000);
+
+    // -------------------- 3) SKILL BOOST + progress fill animation --------------------
+    let jsPercent = 62;
+    const jsSpan = document.getElementById('jsPercent');
+    const jsFill = document.getElementById('jsFill');
+    const htmlSpan = document.getElementById('htmlPercent');
+    const reactSpan = document.getElementById('reactPercent');
+    const reactFill = document.getElementById('reactFill');
+
+    function updateJSProgress(value) {
+        let percent = Math.min(98, Math.max(0, value));
+        jsSpan.innerText = percent + '%';
+        jsFill.style.width = percent + '%';
+        if(percent >= 90) jsFill.style.background = "linear-gradient(90deg, #2dd4bf, #22c55e)";
+        else jsFill.style.background = "linear-gradient(90deg, #6c8eff, #b97eff)";
+        return percent;
+    }
+
+    document.getElementById('boostSkillBtn').addEventListener('click', () => {
+        jsPercent = Math.min(98, jsPercent + 5);
+        updateJSProgress(jsPercent);
+        // also streak increase
+        streak = Math.min(30, streak + 1);
+        streakElem.innerText = streak + (streak===1 ? " day" : " days");
+        // Small visual feedback
+        const btn = document.getElementById('boostSkillBtn');
+        btn.innerText = "⚡ boosted! +5%";
+        setTimeout(() => { btn.innerText = "🚀 boost JS +5%"; }, 1200);
+    });
+
+    // extra: re-trigger engagement value random update
+    const engagementSpan = document.getElementById('engagement');
+    setInterval(() => {
+        let newEng = 65 + Math.floor(Math.random() * 24);
+        engagementSpan.innerText = newEng + '%';
+    }, 10000);
+
+    // -------------------- 4) TO-DO LIST (LocalStorage & Interactivity) --------------------
+    let todos = [];
+
+    function loadTodosFromStorage() {
+        const stored = localStorage.getItem('cosmic_todos');
+        if(stored) {
+            todos = JSON.parse(stored);
+        } else {
+            // default tasks for learning purpose
+            todos = [
+                { text: "🌟 push this code to GitHub", completed: false },
+                { text: "🚀 deploy on Vercel (auto from git)", completed: false },
+                { text: "📱 test responsiveness on mobile", completed: false },
+                { text: "💡 modify styles & experiment", completed: true }
+            ];
+        }
+    }
+
+    function saveTodosToStorage() {
+        localStorage.setItem('cosmic_todos', JSON.stringify(todos));
+    }
+
+    function renderTodoList() {
+        const container = document.getElementById('todoListContainer');
+        if(!container) return;
+        container.innerHTML = '';
+        todos.forEach((todo, index) => {
+            const todoDiv = document.createElement('div');
+            todoDiv.className = 'todo-item';
+            const checkBox = document.createElement('input');
+            checkBox.type = 'checkbox';
+            checkBox.className = 'todo-check';
+            checkBox.checked = todo.completed;
+            checkBox.addEventListener('change', (e) => {
+                todos[index].completed = e.target.checked;
+                saveTodosToStorage();
+                renderTodoList(); // re-render to update text style
+                updateStreakFromTodos();
+            });
+            const textSpan = document.createElement('span');
+            textSpan.className = `todo-text ${todo.completed ? 'completed' : ''}`;
+            textSpan.innerText = todo.text;
+            // also click on text to toggle? for ease
+            textSpan.addEventListener('click', () => {
+                todos[index].completed = !todos[index].completed;
+                saveTodosToStorage();
+                renderTodoList();
+                updateStreakFromTodos();
+            });
+            todoDiv.appendChild(checkBox);
+            todoDiv.appendChild(textSpan);
+            container.appendChild(todoDiv);
+        });
+        // empty state
+        if(todos.length === 0) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.style.textAlign = 'center';
+            emptyMsg.style.padding = '1rem';
+            emptyMsg.style.opacity = '0.6';
+            emptyMsg.innerText = '✨ no tasks — add one!';
+            container.appendChild(emptyMsg);
+        }
+    }
+
+    function addNewTodo() {
+        const inputField = document.getElementById('newTodoInput');
+        const newText = inputField.value.trim();
+        if(newText === "") return;
+        todos.unshift({ text: newText, completed: false });
+        saveTodosToStorage();
+        renderTodoList();
+        inputField.value = "";
+        updateStreakFromTodos();
+    }
+
+    function updateStreakFromTodos() {
+        // teaching purpose: count how many completed tasks and increase streak a little
+        const completedCount = todos.filter(t => t.completed).length;
+        if(completedCount > 2) {
+            let newStreakVal = 5 + Math.floor(completedCount / 2);
+            newStreakVal = Math.min(42, newStreakVal);
+            streakElem.innerText = newStreakVal + (newStreakVal===1 ? " day" : " days");
+        } else {
+            if(streakElem.innerText.includes('day')) {
+                // but keep manual
+                streakElem.innerText = streak + (streak===1 ? " day" : " days");
+            }
+        }
+    }
+
+    // init todo
+    loadTodosFromStorage();
+    renderTodoList();
+
+    document.getElementById('addTodoBtn').addEventListener('click', addNewTodo);
+    document.getElementById('newTodoInput').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') addNewTodo();
+    });
+
+    // -------------------- 5) footer interactive counter --------------------
+    let counter = 0;
+    const counterSpan = document.getElementById('clickCounter');
+    const clickBtn = document.getElementById('clickMeBtn');
+    clickBtn.addEventListener('click', () => {
+        counter++;
+        counterSpan.innerText = `✨ interactive counter: ${counter}`;
+        if(counter % 5 === 0) {
+            // bonus: increase views randomly
+            views += Math.floor(Math.random() * 100);
+            viewElem.innerText = views.toLocaleString();
+        }
+    });
+
+    // initial streak update based on default completed tasks
+    setTimeout(() => {
+        updateStreakFromTodos();
+        // also set streak day display consistency
+        streakElem.innerText = streak + (streak===1 ? " day" : " days");
+        updateJSProgress(jsPercent);
+    }, 100);
+    
+    // little animation for progress bars on load (re-affirm width)
+    document.querySelectorAll('.progress-fill').forEach(el => {
+        const width = el.style.width;
+        if(width && width !== '0%') {
+            el.style.transition = 'width 1s ease';
+        }
+    });
+    
+    // extra fun: console greeting
+    console.log("🚀 Cosmic dashboard ready! push to git & deploy on vercel. learning is fun!");
+</script>
+</body>
+</html>
